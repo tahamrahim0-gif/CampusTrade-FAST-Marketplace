@@ -1,0 +1,42 @@
+{% extends "web/base.html" %}
+
+{% block title %}{% if verified %}Account Verified{% else %}Verification Failed{% endif %} — CampusTrade{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 580px; margin: 0 auto;">
+  {% if verified %}
+    <span class="badge badge-success">Email Verified</span>
+    <h1 style="margin: 0.75rem 0 0.5rem 0;">Your CampusTrade account is active</h1>
+    <p class="muted">
+      Verified account: <strong class="mono">{{ user.email }}</strong>
+    </p>
+
+    <div class="card" style="background-color: var(--bg-elevated); box-shadow: none; margin-top: 1rem;">
+      <h2 style="margin: 0 0 0.35rem 0; font-size: 1.05rem;">Simulated Wallet Activated</h2>
+      <p style="margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--accent-success);">
+        PKR {{ wallet.available_pkr }}
+      </p>
+      <p class="muted" style="margin: 0.35rem 0 0 0; font-size: 0.9rem;">
+        Available balance credited with opening ledger entry <span class="mono">"initial balance"</span> (Held: PKR {{ wallet.held_pkr }}).
+      </p>
+    </div>
+
+    <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <a class="btn btn-primary" href="{% url 'web:login' %}">Sign In Now</a>
+    </div>
+  {% else %}
+    <span class="badge badge-danger">Verification Failed</span>
+    <h1 style="margin: 0.75rem 0 0.5rem 0;">Could not verify your email</h1>
+    <div class="alert alert-error" role="alert">
+      {{ error_message }}
+    </div>
+    <p class="muted" style="margin-top: 1rem;">
+      Verification links are single-use and expire after 24 hours. Request a fresh link below.
+    </p>
+    <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <a class="btn btn-primary" href="{% url 'web:resend_verification' %}">Send a new verification link</a>
+      <a class="btn btn-secondary" href="{% url 'web:register' %}">Register a new account</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

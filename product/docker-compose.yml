@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16
+    container_name: campustrade-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-campus_db}
+      POSTGRES_USER: ${DB_USER:-campus_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-campus_pass}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - campustrade_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-campus_user} -d ${DB_NAME:-campus_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  campustrade_pgdata:

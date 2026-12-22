@@ -1,0 +1,23 @@
+{% extends "web/base.html" %}
+{% block title %}Messages - CampusTrade{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Messages</h1>
+  {% if threads %}
+    <table>
+      <thead><tr><th>Listing</th><th>You are</th><th>Last activity</th></tr></thead>
+      <tbody>
+      {% for t in threads %}
+        <tr>
+          <td><a href="{% url 'web:thread_detail' t.id %}">{{ t.listing_title }}</a></td>
+          <td>{% if t.buyer_id == me %}Buyer{% else %}Seller{% endif %}</td>
+          <td>{{ t.updated_at|date:"j M, H:i" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <div class="empty"><strong>No conversations yet</strong>Open a Listing and press "Message Seller".</div>
+  {% endif %}
+</section>
+{% endblock %}

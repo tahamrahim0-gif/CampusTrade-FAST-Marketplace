@@ -1,0 +1,84 @@
+{% extends "web/base.html" %}
+
+{% block title %}Register — CampusTrade{% endblock %}
+
+{% block body_class %}page-hero{% endblock %}
+{% block hero %}<div class="wrap hero-copy"><h1>Join the FAST student marketplace</h1><p>Only nu.edu.pk emails. You get PKR 100,000 of simulated money when you verify.</p></div>{% endblock %}
+
+{% block content %}
+<section class="card narrow" style="max-width: 540px; margin: 0 auto;">
+  <span class="badge badge-info">FAST-NUCES Students Only</span>
+  <h1 style="margin: 0.75rem 0 0.35rem 0;">Create your CampusTrade account</h1>
+  <p class="muted" style="margin-top: 0;">
+    Use your university email (<span class="mono">{{ accepted_domains|join:", " }}</span> or a subdomain).
+    After verifying your email, your simulated wallet starts with <strong>PKR {{ initial_wallet_pkr }}</strong>.
+  </p>
+
+  {% if error_message %}
+    <div class="alert alert-error" role="alert" style="margin-bottom: 1rem;">
+      {{ error_message }}
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'web:register' %}" novalidate>
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label class="form-label" for="id_full_name">Full name (optional)</label>
+      <input
+        class="form-input"
+        type="text"
+        id="id_full_name"
+        name="full_name"
+        maxlength="100"
+        value="{{ form_data.full_name }}"
+        placeholder="e.g. Taham Rahim"
+      >
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="id_email">FAST University Email</label>
+      <input
+        class="form-input"
+        type="email"
+        id="id_email"
+        name="email"
+        required
+        value="{{ form_data.email }}"
+        placeholder="i000000@nu.edu.pk"
+      >
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="id_password">Password</label>
+      <input
+        class="form-input"
+        type="password"
+        id="id_password"
+        name="password"
+        required
+        minlength="{{ min_password_length }}"
+        placeholder="At least {{ min_password_length }} characters"
+      >
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="id_confirm_password">Confirm password</label>
+      <input
+        class="form-input"
+        type="password"
+        id="id_confirm_password"
+        name="confirm_password"
+        required
+        minlength="{{ min_password_length }}"
+        placeholder="Re-enter your password"
+      >
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem;">
+      <button class="btn btn-primary" type="submit">Register</button>
+      <a class="btn btn-secondary" href="{% url 'web:resend_verification' %}">Need a new verification link?</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "web/base.html" %}
+
+{% block title %}CampusTrade - FAST Student Marketplace{% endblock %}
+{% block body_class %}page-hero{% endblock %}
+
+{% block hero %}
+<div class="wrap hero-copy">
+  <h1>Welcome, {% if account.full_name %}{{ account.full_name }}{% else %}{{ account.email }}{% endif %}</h1>
+  <p>Buy and sell books, electronics and hostel gear with other FAST students. Payment is held safely until you get your item.</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+  {% if current_actor.is_admin %}
+    <section class="card">
+      <span class="badge badge-warning">Admin</span>
+      <h2>Moderation account</h2>
+      <p class="muted">Admin accounts moderate only. They have no wallet and cannot post Listings or start Deals.</p>
+      <a class="btn btn-primary" href="{% url 'web:admin_panel' %}">Open Admin Panel</a>
+    </section>
+  {% else %}
+    <section class="card">
+      <span class="badge badge-success">Verified Student</span>
+      <h2>Your wallet</h2>
+      {% if wallet %}
+        <p class="price-tag">PKR {{ wallet.available_pkr }}</p>
+        <p class="muted" style="margin-top: -0.5rem;">Available &middot; Held in escrow: <span class="mono">PKR {{ wallet.held_pkr }}</span></p>
+      {% else %}
+        <p class="muted">Wallet not provisioned.</p>
+      {% endif %}
+      <a class="btn btn-secondary" href="{% url 'web:account_profile' %}">Add test funds</a>
+    </section>
+    <section class="card">
+      <h2>What do you want to do?</h2>
+      <div class="actions">
+        <a class="btn btn-primary" href="{% url 'web:search' %}">Browse Listings</a>
+        <a class="btn btn-secondary" href="{% url 'web:listing_create' %}">Sell an item</a>
+        <a class="btn btn-secondary" href="{% url 'web:my_deals' %}">My Deals</a>
+      </div>
+      <p class="muted" style="margin-bottom: 0;">Signed in as <strong class="mono">{{ account.email }}</strong></p>
+    </section>
+  {% endif %}
+</div>
+
+<p class="muted" style="font-size: 0.8rem;">
+  {{ slice_label }} &middot; Clock (UTC) <span class="mono">{{ clock_utc }}</span> &middot;
+  Ports: {% for port in connected_ports %}<span class="mono">{{ port }}</span>{% if not forloop.last %}, {% endif %}{% endfor %} &middot;
+  <a href="{% url 'web:health' %}">Health check</a>
+</p>
+{% endblock %}

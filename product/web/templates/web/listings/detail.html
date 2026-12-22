@@ -1,0 +1,44 @@
+{% extends "web/base.html" %}
+{% block title %}{{ listing.title }} - CampusTrade{% endblock %}
+{% block content %}
+<p><a href="{% url 'web:search' %}">&larr; Back to Browse</a></p>
+<section class="card">
+  <span class="badge badge-info">{{ listing.category_label }}</span>
+  <span class="badge">{{ listing.condition_label }}</span>
+  {% if not listing.is_active %}<span class="badge badge-warning">{{ listing.status }}</span>{% endif %}
+  <h1 style="margin-top: 0.6rem;">{{ listing.title }}</h1>
+  <p class="price-tag">PKR {{ listing.price_pkr }}</p>
+  <div class="photo-row">
+    {% for pid in listing.photo_ids %}
+      <img src="{% url 'web:listing_photo' pid %}" alt="Photo {{ forloop.counter }} of {{ listing.title }}">
+    {% endfor %}
+  </div>
+  <p style="white-space: pre-line;">{{ listing.description }}</p>
+  <p class="muted" style="font-size: 0.88rem;">Listed until {{ listing.expires_at|date:"j M Y, H:i" }} UTC</p>
+  <div class="actions">
+    {% if not is_owner and listing.is_active and not current_actor.is_admin %}
+      <a class="btn btn-primary" href="{% url 'web:buy' listing.id %}">Buy for PKR {{ listing.price_pkr }}</a>
+      <form method="post" action="{% url 'web:message_seller' listing.id %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">Message Seller</button></form>
+    {% endif %}
+    {% if is_owner and listing.status == "expired" %}
+      <form method="post" action="{% url 'web:listing_relist' listing.id %}">{% csrf_token %}<button class="btn btn-primary" type="submit">Relist for 14 days</button></form>
+    {% endif %}
+    {% if is_owner and listing.is_active %}
+      <a class="btn btn-secondary" href="{% url 'web:listing_edit' listing.id %}">Edit</a>
+      <form method="post" action="{% url 'web:listing_renew' listing.id %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">Renew 14 days</button></form>
+      <form method="post" action="{% url 'web:listing_mark_sold' listing.id %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">Mark Sold</button></form>
+      <form method="post" action="{% url 'web:listing_withdraw' listing.id %}">{% csrf_token %}<button class="btn btn-secondary" type="submit">Withdraw</button></form>
+    {% endif %}
+  </div>
+</section>
+{% if not is_owner and not current_actor.is_admin %}
+<details class="card">
+  <summary>Report this Listing</summary>
+  <form method="post" action="{% url 'web:report_listing' listing.id %}">{% csrf_token %}
+    <label for="report_reason">What is wrong with it?</label>
+    <input id="report_reason" name="reason" maxlength="500" required>
+    <button class="btn btn-secondary" type="submit">Send Report</button>
+  </form>
+</details>
+{% endif %}
+{% endblock %}

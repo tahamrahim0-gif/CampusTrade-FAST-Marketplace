@@ -1,0 +1,9 @@
+{% extends "web/base.html" %}
+{% block title %}Not available - CampusTrade{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Listing not available</h1>
+  <p>{{ message }}</p>
+  <a class="btn btn-secondary" href="{% url 'web:home' %}">Back to home</a>
+</section>
+{% endblock %}

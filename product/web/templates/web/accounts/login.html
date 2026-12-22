@@ -1,0 +1,71 @@
+{% extends "web/base.html" %}
+
+{% block title %}Login — CampusTrade{% endblock %}
+
+{% block body_class %}page-hero{% endblock %}
+{% block hero %}<div class="wrap hero-copy"><h1>Sign in to trade on campus</h1><p>Use your verified FAST email.</p></div>{% endblock %}
+
+{% block content %}
+<section class="card narrow" >
+  <span class="badge badge-info">FAST-NUCES Members Only</span>
+  <h1 style="margin: 0.75rem 0 0.35rem 0;">Sign in to CampusTrade</h1>
+  <p class="muted" style="margin-top: 0;">
+    Sign in with your verified FAST university email to browse Listings and buy or sell safely.
+  </p>
+
+  {% if error_message %}
+    <div class="alert alert-error" role="alert" style="margin-bottom: 1rem;">
+      {{ error_message }}
+      {% if error_code == "account_unverified" %}
+        <div style="margin-top: 0.5rem;">
+          <a href="{% url 'web:resend_verification' %}">Send a new verification link</a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'web:login' %}" novalidate>
+    {% csrf_token %}
+    {% if next_url %}
+      <input type="hidden" name="next" value="{{ next_url }}">
+    {% endif %}
+
+    <div class="form-group">
+      <label class="form-label" for="id_email">FAST University Email</label>
+      <input
+        class="form-input"
+        type="email"
+        id="id_email"
+        name="email"
+        required
+        value="{{ email_value }}"
+        placeholder="i000000@nu.edu.pk"
+        autocomplete="email"
+      >
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="id_password">Password</label>
+      <input
+        class="form-input"
+        type="password"
+        id="id_password"
+        name="password"
+        required
+        placeholder="Enter your password"
+        autocomplete="current-password"
+      >
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem;">
+      <button class="btn btn-primary" type="submit">Sign In</button>
+      <a href="{% url 'web:password_reset_request' %}" style="font-size: 0.9rem;">Forgot password?</a>
+    </div>
+  </form>
+
+  <hr style="border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0 1rem 0;">
+  <p class="muted" style="margin: 0; font-size: 0.9rem;">
+    New to CampusTrade? <a href="{% url 'web:register' %}">Create an account</a>
+  </p>
+</section>
+{% endblock %}

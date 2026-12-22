@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CampusTrade{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'web/css/theme.css' %}?v=11">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}page-inner{% endblock %}">
+  <div class="topbar">
+    <div class="wrap topbar-inner">
+      <span><strong>FAST-NUCES University</strong> &middot; Student Marketplace</span>
+      <span class="topbar-links">
+        {% if current_actor.is_authenticated %}
+          <a href="{% url 'web:account_profile' %}">{{ current_actor.email }}</a>
+          {% if current_actor.is_admin %}<a href="{% url 'web:admin_panel' %}">Admin Panel</a>{% endif %}
+          <form method="post" action="{% url 'web:logout' %}" class="inline-form">{% csrf_token %}<button type="submit" class="linklike">Logout</button></form>
+        {% else %}
+          <a href="{% url 'web:login' %}">Login</a>
+          <a href="{% url 'web:register' %}">Register</a>
+          <a href="{% url 'web:password_reset_request' %}">Reset Password</a>
+        {% endif %}
+      </span>
+    </div>
+  </div>
+
+  <header class="masthead" style="--hero: url('{% static 'web/img/campus.jpg' %}');">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="{% url 'web:home' %}">
+        <span class="wordmark-main">FAST-NUCES</span>
+        <span class="wordmark-sub">CampusTrade</span>
+      </a>
+      <nav class="mainnav" aria-label="Primary navigation">
+        {% if current_actor.is_authenticated %}
+          <a href="{% url 'web:home' %}">Home</a>
+          <a href="{% url 'web:search' %}">Browse</a>
+          {% if not current_actor.is_admin %}
+            <a href="{% url 'web:listing_create' %}">Sell</a>
+            <a href="{% url 'web:my_listings' %}">My Listings</a>
+            <a href="{% url 'web:my_deals' %}">My Deals</a>
+            <a href="{% url 'web:inbox' %}">Messages</a>
+            <a href="{% url 'web:account_profile' %}">Wallet</a>
+          {% else %}
+            <a href="{% url 'web:account_profile' %}">My Account</a>
+          {% endif %}
+        {% else %}
+          <a href="{% url 'web:login' %}">Login</a>
+          <a href="{% url 'web:register' %}">Register</a>
+        {% endif %}
+        {% block nav_extra %}{% endblock %}
+      </nav>
+    </div>
+    {% block hero %}{% endblock %}
+  </header>
+
+  <div class="escrow-banner">
+    <div class="wrap"><strong>Simulated Escrow Notice:</strong> CampusTrade uses virtual PKR balances for FAST students. No real money is transferred.</div>
+  </div>
+
+  <main class="wrap container">
+    {% if messages %}
+      <ul class="messages" role="status">
+        {% for message in messages %}
+          <li class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">CampusTrade &middot; FAST-NUCES Student Marketplace &middot; SE-1001 Deliverable 4</div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "web/base.html" %}
+{% block title %}My Listings - CampusTrade{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>My Listings</h1>
+  <p><a class="btn btn-primary" href="{% url 'web:listing_create' %}">Sell an item</a></p>
+  {% if listings %}
+    <table>
+      <thead><tr><th>Title</th><th>Price (PKR)</th><th>Status</th><th>Expires</th></tr></thead>
+      <tbody>
+      {% for item in listings %}
+        <tr>
+          <td><a href="{% url 'web:listing_detail' item.id %}">{{ item.title }}</a></td>
+          <td>{{ item.price_pkr }}</td>
+          <td>{{ item.status }}</td>
+          <td>{{ item.expires_at|date:"j M Y" }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">You have no Listings yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "web/base.html" %}
+
+{% block title %}Resend Verification Link — CampusTrade{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 540px; margin: 0 auto;">
+  <span class="badge badge-info">Email Verification</span>
+  <h1 style="margin: 0.75rem 0 0.35rem 0;">Send a new verification link</h1>
+  <p class="muted" style="margin-top: 0;">
+    Enter your FAST university email (<span class="mono">{{ accepted_domains|join:", " }}</span>).
+    Issuing a new link automatically invalidates any older unused links.
+  </p>
+
+  {% if error_message %}
+    <div class="alert alert-error" role="alert" style="margin-bottom: 1rem;">
+      {{ error_message }}
+    </div>
+  {% endif %}
+
+  {% if sent_message %}
+    <div class="alert alert-success" role="status" style="margin-bottom: 1rem;">
+      {{ sent_message }}
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'web:resend_verification' %}" novalidate>
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label" for="id_email">FAST University Email</label>
+      <input
+        class="form-input"
+        type="email"
+        id="id_email"
+        name="email"
+        required
+        value="{{ email_value }}"
+        placeholder="i000000@nu.edu.pk"
+      >
+    </div>
+
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem;">
+      <button class="btn btn-primary" type="submit">Send a new link</button>
+      <a class="btn btn-secondary" href="{% url 'web:register' %}">Back to Register</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "web/base.html" %}
+{% block title %}Deal #{{ deal.id }} - CampusTrade{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Deal #{{ deal.id }}</h1>
+  <p>Status: <span class="badge badge-info">{{ deal.status }}</span></p>
+  <p>Amount: <strong>PKR {{ deal.price_pkr }}</strong></p>
+  <p>Listing: <a href="{% url 'web:listing_detail' deal.listing_id %}">{% if listing %}{{ listing.title }}{% else %}#{{ deal.listing_id }}{% endif %}</a> &middot; <a href="{% url 'web:inbox' %}">Messages</a></p>
+  <p class="muted">Held since {{ deal.held_at|date:"j M Y, H:i" }} UTC. Auto-release time: {{ deal.auto_release_at|date:"j M Y, H:i" }} UTC.</p>
+  {% if is_buyer and deal.status == "hold" %}
+    <form method="post" action="{% url 'web:deal_confirm' deal.id %}">{% csrf_token %}
+      <button class="btn btn-primary" type="submit">I received the item: release payment</button>
+    </form>
+  {% endif %}
+  {% if deal.status == "hold" and not dispute_status %}
+    <details style="margin-top: 1rem;"><summary>Something wrong? Raise a Dispute</summary>
+      <form method="post" action="{% url 'web:deal_dispute' deal.id %}">{% csrf_token %}
+        <label for="dispute_reason">Reason</label>
+        <input id="dispute_reason" name="reason" maxlength="500" required>
+        <button class="btn btn-secondary" type="submit">Raise Dispute</button>
+      </form>
+    </details>
+  {% endif %}
+  {% if dispute_status %}<p><span class="badge badge-warning">Dispute {{ dispute_status }}</span></p>{% endif %}
+  {% if not is_buyer and deal.status == "hold" and not dispute_status %}
+    <form method="post" action="{% url 'web:deal_decline' deal.id %}">{% csrf_token %}
+      <label for="reason">Reason for declining (required)</label>
+      <input id="reason" name="reason" maxlength="200" required>
+      <button class="btn btn-secondary" type="submit">Decline and refund Buyer</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

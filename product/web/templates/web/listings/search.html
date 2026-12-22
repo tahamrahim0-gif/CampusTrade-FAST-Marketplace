@@ -1,0 +1,52 @@
+{% extends "web/base.html" %}
+{% block title %}Browse Listings - CampusTrade{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Browse Listings</h1>
+  <form method="get" role="search" class="search-bar">
+    <div>
+      <label for="q">Search</label>
+      <input id="q" name="q" value="{{ query }}" placeholder="Try calculator, kettle, OOP book">
+    </div>
+    <div>
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        <option value="">All categories</option>
+        {% for value, label in categories %}<option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  {% if error %}<div class="alert alert-error" style="margin-top: 1rem;">{{ error }}</div>{% endif %}
+</section>
+
+{% if results %}
+  <p class="result-count">{{ results|length }} listing{{ results|length|pluralize }}{% if query %} for &ldquo;{{ query }}&rdquo;{% endif %}</p>
+  <ul class="listing-grid">
+    {% for item in results %}
+      <li class="listing-card">
+        <a href="{% url 'web:listing_detail' item.id %}">
+          <div class="listing-thumb">
+            {% if item.photo_ids %}<img src="{% url 'web:listing_photo' item.photo_ids.0 %}" alt="{{ item.title }}" loading="lazy">{% else %}No photo{% endif %}
+          </div>
+          <div class="listing-body">
+            <div class="listing-price">PKR {{ item.price_pkr }}</div>
+            <div class="listing-title">{{ item.title }}</div>
+            <div class="listing-meta">{{ item.category_label }} &middot; {{ item.condition_label }}</div>
+          </div>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+{% elif searched and not error %}
+  <div class="card empty">
+    <strong>No results</strong>
+    Try another word, or pick a different category.
+  </div>
+{% else %}
+  <div class="card empty">
+    <strong>Find something on campus</strong>
+    Search by name, or pick a category to see everything in it.
+  </div>
+{% endif %}
+{% endblock %}

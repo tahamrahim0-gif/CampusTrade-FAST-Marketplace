@@ -1,0 +1,16 @@
+{% extends "web/base.html" %}
+{% block title %}Buy {{ listing.title }} - CampusTrade{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Buy: {{ listing.title }}</h1>
+  <p style="font-size: 1.3rem;">Price: <strong>PKR {{ listing.price_pkr }}</strong></p>
+  {% if wallet %}<p>Your available balance: <strong>PKR {{ wallet.available_pkr }}</strong> (held: PKR {{ wallet.held_pkr }})</p>{% endif %}
+  <p class="muted">When you confirm, the price moves from your available balance to held. It goes to the Seller only after you confirm you received the item. Simulated money only.</p>
+  {% if is_owner %}
+    <div class="alert alert-error">You cannot buy your own Listing.</div>
+  {% else %}
+    <form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit">Confirm and hold PKR {{ listing.price_pkr }}</button></form>
+  {% endif %}
+  <p><a href="{% url 'web:listing_detail' listing.id %}">Back to Listing</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "web/base.html" %}
+{% block title %}{{ thread.listing_title }} - Messages{% endblock %}
+{% block content %}
+<p><a href="{% url 'web:inbox' %}">&larr; All messages</a></p>
+<section class="card">
+  <h1>{{ thread.listing_title }}</h1>
+  <p class="muted"><a href="{% url 'web:listing_detail' thread.listing_id %}">View Listing</a></p>
+  <ul style="list-style: none; padding: 0;">
+    {% for m in thread.messages %}
+      <li class="alert {% if m.sender_id == me %}alert-success{% endif %}" style="margin-bottom: 0.5rem;">
+        <strong>{% if m.sender_id == me %}You{% elif m.sender_id == thread.seller_id %}Seller{% else %}Buyer{% endif %}</strong>
+        <span class="muted" style="font-size: 0.8rem;">{{ m.created_at|date:"j M, H:i" }}</span>
+        <div style="white-space: pre-line;">{{ m.body }}</div>
+      </li>
+    {% empty %}
+      <li class="muted">No messages yet. Say hello and agree a time and place on campus.</li>
+    {% endfor %}
+  </ul>
+  <form method="post">{% csrf_token %}
+    <label for="body">Your message</label>
+    <textarea id="body" name="body" rows="3" maxlength="1000" required></textarea>
+    <button class="btn btn-primary" type="submit">Send</button>
+  </form>
+</section>
+{% endblock %}

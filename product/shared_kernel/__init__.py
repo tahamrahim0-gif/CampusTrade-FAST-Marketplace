@@ -1,0 +1,83 @@
+"""CampusTrade Shared Kernel: Clock, Money, Actor, Errors, Access, Ports."""
+
+from shared_kernel.access import (
+    require_active_user,
+    require_admin,
+    require_authenticated,
+    require_marketplace_user,
+    require_owner_or_admin,
+    require_role,
+    require_system,
+)
+from shared_kernel.actor import (
+    SYSTEM_ACTOR,
+    VISITOR_ACTOR,
+    Actor,
+    ActorRole,
+    ActorStatus,
+)
+from shared_kernel.clock import Clock, FixedClock, SystemClock
+from shared_kernel.errors import (
+    AuthenticationFailedError,
+    AuthenticationRequiredError,
+    ConflictError,
+    DomainError,
+    InsufficientFundsError,
+    NotFoundError,
+    PermissionDeniedError,
+    PortNotConnectedError,
+    StateTransitionError,
+    TokenError,
+    TokenExpiredError,
+    TokenInvalidError,
+    TokenUsedError,
+    ValidationError,
+)
+from shared_kernel.money import Money
+from shared_kernel.ports import (
+    PORT_CLOCK,
+    PORT_NOTIFICATIONS,
+    PORT_WALLET,
+    REQUIRED_PORTS,
+    NotificationPort,
+    WalletPort,
+)
+
+__all__ = [
+    "Actor",
+    "ActorRole",
+    "ActorStatus",
+    "AuthenticationFailedError",
+    "AuthenticationRequiredError",
+    "Clock",
+    "ConflictError",
+    "DomainError",
+    "FixedClock",
+    "InsufficientFundsError",
+    "Money",
+    "NotFoundError",
+    "NotificationPort",
+    "PORT_CLOCK",
+    "PORT_NOTIFICATIONS",
+    "PORT_WALLET",
+    "PermissionDeniedError",
+    "PortNotConnectedError",
+    "REQUIRED_PORTS",
+    "SYSTEM_ACTOR",
+    "StateTransitionError",
+    "SystemClock",
+    "TokenError",
+    "TokenExpiredError",
+    "TokenInvalidError",
+    "TokenUsedError",
+    "VISITOR_ACTOR",
+    "ValidationError",
+    "WalletPort",
+    "require_active_user",
+    "require_admin",
+    "require_authenticated",
+    "require_marketplace_user",
+    "require_owner_or_admin",
+    "require_role",
+    "require_system",
+]

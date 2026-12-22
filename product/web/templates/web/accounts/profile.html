@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}
+
+{% block title %}My Account — CampusTrade{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 680px; margin: 0 auto;">
+  <span class="badge badge-info">Account Profile</span>
+  <h1 style="margin: 0.75rem 0 0.5rem 0;">{{ account.full_name|default:account.email }}</h1>
+
+  <div class="grid-2">
+    <div class="card" style="background-color: var(--bg-elevated); box-shadow: none;">
+      <h2 style="margin-top: 0; font-size: 1rem;">Account Details</h2>
+      <p style="margin: 0.35rem 0;"><strong>Email:</strong> <span class="mono">{{ account.email }}</span></p>
+      <p style="margin: 0.35rem 0;"><strong>Role:</strong> <span class="badge badge-info">{{ account.role }}</span></p>
+      <p style="margin: 0.35rem 0;"><strong>Status:</strong> <span class="badge badge-success">{{ account.status }}</span></p>
+    </div>
+
+    <div class="card" style="background-color: var(--bg-elevated); box-shadow: none;">
+      <h2 style="margin-top: 0; font-size: 1rem;">Wallet Status</h2>
+      {% if current_actor.is_admin %}
+        <p class="muted" style="margin: 0;">Admin accounts moderate only and do not hold a wallet (G-08 / AA-4).</p>
+      {% elif wallet %}
+        <p style="margin: 0.25rem 0; font-size: 1.25rem; font-weight: 700; color: var(--accent-success);">
+          PKR {{ wallet.available_pkr }}
+        </p>
+        <p class="muted" style="margin: 0;">Held: <span class="mono">PKR {{ wallet.held_pkr }}</span></p>
+        <form method="post" action="{% url 'web:top_up' %}" style="margin-top: 0.75rem;">{% csrf_token %}
+          <label for="amount_pkr">Add test funds (PKR)</label>
+          <input id="amount_pkr" name="amount_pkr" inputmode="numeric" placeholder="5000">
+          <button class="btn btn-secondary" type="submit">Add</button>
+        </form>
+      {% else %}
+        <p class="muted" style="margin: 0;">No wallet found.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

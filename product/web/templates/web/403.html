@@ -1,0 +1,16 @@
+{% extends "web/base.html" %}
+
+{% block title %}Access Denied — CampusTrade{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 520px; margin: 0 auto;">
+  <span class="badge badge-danger">403 Forbidden</span>
+  <h1 style="margin: 0.75rem 0 0.5rem 0;">Access Denied</h1>
+  <div class="alert alert-error" role="alert">
+    {{ error_message|default:"You do not have permission to access this page." }}
+  </div>
+  <div style="margin-top: 1.25rem;">
+    <a class="btn btn-primary" href="{% url 'web:home' %}">Back to Home</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "web/base.html" %}
+
+{% block title %}Verify Your Email — CampusTrade{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 580px; margin: 0 auto;">
+  <span class="badge badge-success">Registration Submitted</span>
+  <h1 style="margin: 0.75rem 0 0.5rem 0;">Check your FAST email</h1>
+  <p class="muted">
+    We queued a single-use verification link
+    {% if registered_email %}for <strong class="mono">{{ registered_email }}</strong>{% endif %}.
+    The link is valid for <strong>{{ token_hours }} hours</strong>.
+  </p>
+  <p class="muted" style="font-size: 0.9rem;">
+    Your <strong>PKR 100,000</strong> simulated escrow wallet will be activated as soon as you open the verification link.
+    In local demo mode, run <span class="mono">python manage.py run_jobs_once</span> (or keep <span class="mono">run_scheduler</span> running) to print the email in your terminal.
+  </p>
+  <div style="margin-top: 1.25rem; display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    <a class="btn btn-secondary" href="{% url 'web:resend_verification' %}">Send a new verification link</a>
+    <a class="btn btn-secondary" href="{% url 'web:home' %}">Back to Home</a>
+  </div>
+</section>
+{% endblock %}

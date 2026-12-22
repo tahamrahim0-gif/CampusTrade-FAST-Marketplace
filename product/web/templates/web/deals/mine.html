@@ -1,0 +1,22 @@
+{% extends "web/base.html" %}
+{% block title %}My Deals - CampusTrade{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>My Deals</h1>
+  {% if deals %}
+    <table>
+      <thead><tr><th>Deal</th><th>Role</th><th>Amount (PKR)</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for d in deals %}
+        <tr>
+          <td><a href="{% url 'web:deal_detail' d.id %}">#{{ d.id }}</a></td>
+          <td>{% if d.buyer_id == me %}Buyer{% else %}Seller{% endif %}</td>
+          <td>{{ d.price_pkr }}</td>
+          <td>{{ d.status }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}<p class="muted">No Deals yet.</p>{% endif %}
+</section>
+{% endblock %}

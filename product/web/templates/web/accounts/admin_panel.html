@@ -1,0 +1,83 @@
+{% extends "web/base.html" %}
+
+{% block title %}Admin Panel — CampusTrade{% endblock %}
+
+{% block content %}
+<section class="card">
+  <span class="badge badge-warning">Admin Only (BR-18)</span>
+  <h1 style="margin: 0.75rem 0 0.5rem 0;">CampusTrade Moderation Panel</h1>
+  <p class="muted" style="margin-top: 0;">
+    Admin accounts oversee Reports, Disputes, Suspensions, and Bans. Marketplace trading is disabled for Admin accounts (G-08).
+  </p>
+
+  <div class="grid-2">
+    <div class="card" style="background-color: var(--bg-elevated); box-shadow: none;">
+      <h2 style="margin-top: 0; font-size: 1rem;">Account Overview</h2>
+      <p style="margin: 0.3rem 0;">Total Accounts: <strong class="mono">{{ summary.total_users }}</strong></p>
+      <p style="margin: 0.3rem 0;">Active Students: <strong class="mono">{{ summary.active_users }}</strong></p>
+      <p style="margin: 0.3rem 0;">Unverified: <strong class="mono">{{ summary.unverified_users }}</strong></p>
+      <p style="margin: 0.3rem 0;">Suspended: <strong class="mono">{{ summary.suspended_users }}</strong></p>
+      <p style="margin: 0.3rem 0;">Banned: <strong class="mono">{{ summary.banned_users }}</strong></p>
+      <p style="margin: 0.3rem 0;">Admins: <strong class="mono">{{ summary.admin_users }}</strong></p>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top: 0; font-size: 1rem;">Suspend, ban or reinstate a User</h2>
+      <form method="post" action="{% url 'web:admin_action' %}">{% csrf_token %}
+        <label for="mod_email">User email</label>
+        <input id="mod_email" name="email" placeholder="student@nu.edu.pk">
+        <div class="actions">
+          <button class="btn btn-secondary" name="action" value="suspend" type="submit">Suspend 7 days</button>
+          <button class="btn btn-secondary" name="action" value="ban" type="submit">Ban</button>
+          <button class="btn btn-secondary" name="action" value="reinstate" type="submit">Reinstate</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Open Reports ({{ reports|length }})</h2>
+  {% if reports %}
+    <table>
+      <thead><tr><th>Listing</th><th>Reason</th><th>Reported</th><th></th></tr></thead>
+      <tbody>
+      {% for r in reports %}
+        <tr>
+          <td><a href="{% url 'web:listing_detail' r.listing_id %}">{{ r.listing_title }}</a> <span class="badge">{{ r.listing_status }}</span></td>
+          <td>{{ r.reason }}</td>
+          <td>{{ r.created_at|date:"j M, H:i" }}</td>
+          <td class="actions">
+            <form method="post" action="{% url 'web:admin_action' %}">{% csrf_token %}<input type="hidden" name="report_id" value="{{ r.id }}"><button class="btn btn-secondary" name="action" value="remove_listing">Remove Listing</button></form>
+            <form method="post" action="{% url 'web:admin_action' %}">{% csrf_token %}<input type="hidden" name="report_id" value="{{ r.id }}"><button class="btn btn-secondary" name="action" value="dismiss_report">Dismiss</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}<p class="muted">No open Reports.</p>{% endif %}
+</section>
+
+<section class="card">
+  <h2>Deals to decide ({{ deal_queue|length }})</h2>
+  {% if deal_queue %}
+    <table>
+      <thead><tr><th>Deal</th><th>Amount (PKR)</th><th>Why</th><th>Dispute reason</th><th></th></tr></thead>
+      <tbody>
+      {% for row in deal_queue %}
+        <tr>
+          <td>#{{ row.deal.id }} (Listing {{ row.deal.listing_id }})</td>
+          <td>{{ row.deal.price_pkr }}</td>
+          <td>{{ row.why }}</td>
+          <td>{{ row.dispute_reason }}</td>
+          <td class="actions">
+            <form method="post" action="{% url 'web:admin_action' %}">{% csrf_token %}<input type="hidden" name="deal_id" value="{{ row.deal.id }}"><button class="btn btn-secondary" name="action" value="release">Release to Seller</button></form>
+            <form method="post" action="{% url 'web:admin_action' %}">{% csrf_token %}<input type="hidden" name="deal_id" value="{{ row.deal.id }}"><button class="btn btn-secondary" name="action" value="refund">Refund Buyer</button></form>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}<p class="muted">No Disputes or blocked-User Deals waiting.</p>{% endif %}
+</section>
+{% endblock %}

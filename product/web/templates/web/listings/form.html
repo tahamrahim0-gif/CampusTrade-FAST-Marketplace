@@ -1,0 +1,43 @@
+{% extends "web/base.html" %}
+{% block title %}{% if mode == "edit" %}Edit Listing{% else %}Sell an item{% endif %} - CampusTrade{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{% if mode == "edit" %}Edit Listing{% else %}Sell an item{% endif %}</h1>
+  <p class="muted">All fields are required. Price is a fixed amount in whole PKR. Photos: 1 to 5 JPG or PNG files, each 5 MB or smaller.</p>
+  {% if errors %}<div class="alert alert-error" role="alert">Please fix the highlighted fields.</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <label for="title">Title</label>
+    <input id="title" name="title" maxlength="120" value="{{ values.title|default:'' }}" {% if errors.title %}aria-invalid="true" class="field-error"{% endif %}>
+    {% if errors.title %}<p class="error-text">{{ errors.title }}</p>{% endif %}
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="5" maxlength="2000" {% if errors.description %}aria-invalid="true" class="field-error"{% endif %}>{{ values.description|default:'' }}</textarea>
+    {% if errors.description %}<p class="error-text">{{ errors.description }}</p>{% endif %}
+
+    <label for="category">Category</label>
+    <select id="category" name="category" {% if errors.category %}aria-invalid="true" class="field-error"{% endif %}>
+      <option value="">Choose...</option>
+      {% for value, label in categories %}<option value="{{ value }}" {% if values.category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    {% if errors.category %}<p class="error-text">{{ errors.category }}</p>{% endif %}
+
+    <label for="condition">Condition</label>
+    <select id="condition" name="condition" {% if errors.condition %}aria-invalid="true" class="field-error"{% endif %}>
+      <option value="">Choose...</option>
+      {% for value, label in conditions %}<option value="{{ value }}" {% if values.condition == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    {% if errors.condition %}<p class="error-text">{{ errors.condition }}</p>{% endif %}
+
+    <label for="price_pkr">Price (PKR)</label>
+    <input id="price_pkr" name="price_pkr" inputmode="numeric" value="{{ values.price_pkr|default:'' }}" {% if errors.price_pkr %}aria-invalid="true" class="field-error"{% endif %}>
+    {% if errors.price_pkr %}<p class="error-text">{{ errors.price_pkr }}</p>{% endif %}
+
+    <label for="photos">Photos{% if mode == "edit" %} (leave empty to keep current photos){% endif %}</label>
+    <input id="photos" name="photos" type="file" accept="image/jpeg,image/png" multiple {% if errors.photos %}aria-invalid="true" class="field-error"{% endif %}>
+    {% if errors.photos %}<p class="error-text">{{ errors.photos }}</p>{% endif %}
+
+    <p><button class="btn btn-primary" type="submit">{% if mode == "edit" %}Save changes{% else %}Post Listing{% endif %}</button></p>
+  </form>
+</section>
+{% endblock %}
